@@ -6,6 +6,8 @@ import datetime
 import argparse
 import numpy as np
 import pandas as pd
+import matplotlib
+matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import torch
 import torch.nn as nn
@@ -364,6 +366,16 @@ def main():
         plt.savefig(os.path.join(exp_dir, f'learning_curve_fold{fold}.png'))
         plt.close()
     
+    # === summary.csv の作成 ===
+    if len(cv_metrics) > 0:
+        df_cv = pd.DataFrame(cv_metrics)
+        mean_row = df_cv.mean(numeric_only=True)
+        mean_row['fold'] = 'mean'
+        std_row = df_cv.std(numeric_only=True)
+        std_row['fold'] = 'std'
+        df_summary = pd.concat([df_cv, pd.DataFrame([mean_row, std_row])], ignore_index=True)
+        df_summary.to_csv(os.path.join(exp_dir, 'summary.csv'), index=False, float_format='%.4f')
+
     # === feature_summary.csv の作成 ===
     if len(all_per_feat_metrics) > 0:
         all_feat_df = pd.concat(all_per_feat_metrics, ignore_index=True)
